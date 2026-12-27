@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بورس‌یار</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#edf3fa;font-family:Tahoma,Arial}
+header{padding:22px;background:#142238}
+h1{color:#39d9a0;margin:0}
+header p,.muted{color:#a1b2c8;font-size:12px}
+nav{display:flex;overflow:auto;background:#17263d;position:sticky;top:0}
+nav button{padding:15px;border:0;background:none;color:white;white-space:nowrap}
+nav button.active{color:#39d9a0;border-bottom:2px solid #39d9a0}
+main{max-width:800px;margin:auto;padding:14px}
+section{display:none}
+section.active{display:block}file:///data/user/0/com.foxdebug.acodefree/files/public/index.html
+.card{background:#16253c;border:1px solid #2a405d;padding:16px;border-radius:12px;margin-bottom:14px}
+h2{font-size:17px;color:#39d9a0}
+input,select{width:100%;padding:12px;margin:6px 0 14px;background:#0d192b;color:white;border:1px solid #344964;border-radius:7px}
+label{font-size:12px;color:#bdcadd}
+.action{width:100%;padding:13px;border:0;border-radius:8px;background:#28c18f;color:#061a16;font-weight:bold}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#20334e;padding:14px;border-radius:9px}
+.stat small{color:#b4c3d6}
+.stat strong{display:block;margin-top:8px}
+table{width:100%;font-size:12px;border-collapse:collapse}
+td,th{padding:10px 4px;border-bottom:1px solid #344964;text-align:center}
+.good{color:#40dfa1}.bad{color:#ff7184}
+.notice{background:#344052;color:#f5d68a;padding:12px;border-radius:8px;font-size:12px;line-height:2}
+</style>
+</head>
+<body>
+<header>
+<h1>بورس‌یار</h1>
+<p>دستیار هوشمند بورس ایران</p>
+</header>
+<nav>
+<button class="active" onclick="tab('home',this)">بازار</button>
+<button onclick="tab('portfolio',this)">پرتفوی</button>
+<button onclick="tab('history',this)">تاریخچه</button>
+<button onclick="tab('signals',this)">تحلیل</button>
+</nav>
+<main>
+<section id="home" class="active">
+<div class="card">
+<h2>خلاصه سرمایه‌گذاری</h2>
+<div class="stats">
+<div class="stat"><small>ارزش دارایی</small><strong id="total">۰</strong></div>
+<div class="stat"><small>سود و زیان</small><strong id="profit">۰</strong></div>
+<div class="stat"><small>تعداد نماد</small><strong id="count">۰</strong></div>
+<div class="stat"><small>وضعیت اتصال</small><strong style="color:#f1ce78">در انتظار اتصال</strong></div>
+</div>
+</div>
+<div class="card">
+<h2>وضعیت بازار</h2>
+<div class="notice">قیمت زنده هنوز متصل نشده است. اطلاعات ساختگی نمایش داده نمی‌شود.</div>
+</div>
+<div class="card">
+<h2>دارایی‌ها</h2>
+<div id="homeList" class="muted">هنوز دارایی ثبت نشده است.</div>
+</div>
+</section>
+<section id="portfolio">
+<div class="card">
+<h2>ثبت معامله</h2>
+<label>نماد</label><input id="symbol" placeholder="مثلاً اهرم">
+<label>نوع معامله</label>
+<select id="type"><option value="buy">خرید</option><option value="sell">فروش</option></select>
+<label>تاریخ</label><input id="date" type="date">
+<label>تعداد</label><input id="qty" type="number">
+<label>قیمت هر سهم به ریال</label><input id="price" type="number">
+<label>کارمزد به ریال</label><input id="fee" type="number" value="0">
+<button class="action" onclick="add()">ثبت معامله</button>
+</div>
+<div class="card">
+<h2>ثبت قیمت جدید</h2>
+<input id="ps" placeholder="نماد">
+<input id="pv" type="number" placeholder="قیمت جدید به ریال">
+<button class="action" onclick="update()">ثبت قیمت</button>
+</div>
+<div class="card">
+<h2>پرتفوی من</h2>
+<div id="list"></div>
+</div>
+</section>
+<section id="history">
+<div class="card">
+<h2>تاریخچه معاملات</h2>
+<div id="hist"></div>
+</div>
+</section>
+<section id="signals">
+<div class="card">
+<h2>موتور تحلیل بورس‌یار</h2>
+<p class="notice">برای صدور سیگنال معتبر باید داده واقعی قیمت، حجم و جریان پول دریافت شود. اتصال بازار هنوز تکمیل نشده است.</p>
+<p class="muted">تحلیل‌های برنامه‌ریزی‌شده: RSI، MACD، میانگین متحرک، حمایت و مقاومت، قدرت خریدار و فروشنده و ورود پول حقیقی.</p>
+</div>
+</section>
+</main>
+<script>
+let trades=JSON.parse(localStorage.getItem('bt')||'[]');
+let prices=JSON.parse(localStorage.getItem('bp')||'{}');
+const f=n=>Math.round(n).toLocaleString('fa-IR');
+function save(){
+localStorage.setItem('bt',JSON.stringify(trades));
+localStorage.setItem('bp',JSON.stringify(prices));
+render();
+}
+function tab(id,b){
+document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+b.classList.add('active');
+}
+function holdings(){
+let h={};
+trades.forEach(t=>{
+if(!h[t.s])h[t.s]={q:0,c:0};
+let x=h[t.s];
+if(t.t==='buy'){x.q+=t.q;x.c+=t.q*t.p+t.f}
+else if(x.q>=t.q){x.c-=x.c*t.q/x.q;x.q-=t.q}
+});
+return h;
+}
+function add(){
+let s=document.getElementById('symbol').value.trim().toUpperCase();
+let t=document.getElementById('type').value;
+let d=document.getElementById('date').value;
+let q=Number(document.getElementById('qty').value);
+let p=Number(document.getElementById('price').value);
+let fee=Number(document.getElementById('fee').value)||0;
+if(!s||!d||q<=0||p<=0){alert('اطلاعات را کامل وارد کن');return}
+if(t==='sell'&&(!holdings()[s]||holdings()[s].q<q)){alert('موجودی کافی نیست');return}
+trades.push({s,t,d,q,p,f:fee});
+save();alert('معامله ثبت شد');
+}
+function update(){
+let s=document.getElementById('ps').value.trim().toUpperCase();
+let p=Number(document.getElementById('pv').value);
+if(!s||p<=0){alert('اطلاعات ناقص است');return}
+prices[s]=p;save();alert('قیمت ثبت شد');
+}
+function render(){
+let h=holdings(),total=0,cost=0,count=0,rows='';
+Object.keys(h).forEach(s=>{
+let x=h[s];if(x.q<=0)return;
+count++;
+let p=prices[s]||x.c/x.q;
+let v=x.q*p,pr=v-x.c;
+total+=v;cost+=x.c;
+rows+=`<tr><td>${s}</td><td>${f(x.q)}</td><td>${f(p)}</td><td class="${pr>=0?'good':'bad'}">${f(pr)}</td></tr>`;
+});
+let pr=total-cost;
+document.getElementById('total').textContent=f(total);
+document.getElementById('profit').textContent=f(pr);
+document.getElementById('profit').className=pr>=0?'good':'bad';
+document.getElementById('count').textContent=f(count);
+let html=rows?`<table><tr><th>نماد</th><th>تعداد</th><th>قیمت</th><th>سود/زیان</th></tr>${rows}</table>`:'معامله‌ای ثبت نشده است';
+document.getElementById('list').innerHTML=html;
+document.getElementById('homeList').innerHTML=html;
+document.getElementById('hist').innerHTML=trades.slice().reverse().map(t=>`<p class="muted">${t.d} | ${t.s} | ${t.t==='buy'?'خرید':'فروش'} | ${f(t.q)} عدد | ${f(t.p)} ریال</p>`).join('')||'تاریخچه خالی است';
+}
+render();
+</script>
+</body>
+</html>
